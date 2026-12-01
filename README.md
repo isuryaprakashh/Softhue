@@ -1,6 +1,16 @@
-# Softhue – Minimal Theme for Gemini™
+<p align="center">
+  <img src="icons/icon128.png" alt="Softhue icon" width="84" />
+</p>
 
-A calm, minimal Chrome extension (Manifest V3) for `https://gemini.google.com/*` featuring clean themes, light/dark control, bundled offline fonts, and adjustable reading width. No tracking, no network requests, and no data collected.
+<h1 align="center">Softhue – Minimal Theme for Gemini™</h1>
+
+<p align="center">
+  A calm, minimal Chrome extension (Manifest V3) for <code>https://gemini.google.com/*</code> featuring clean themes, light/dark control, bundled offline fonts, and adjustable reading width. No tracking, no network requests, and no data collected.
+</p>
+
+![Softhue — A calmer, minimal look for Gemini™](assets/softhue-banner.png)
+
+![Softhue Custom Theme — Popup controls with automatic light and dark modes](assets/softhue-custom-theme.png)
 
 ## Features
 
@@ -48,6 +58,8 @@ Requires Google Chrome (or a Chromium-based browser) version **111** or higher.
 ├── content.js      # Applies attributes, CSS variables, scheme sync, and localStorage cache
 ├── themes.js       # Theme presets, tones, accents, and palette generation helpers
 ├── styles.css      # Core Gemini theme overrides, tokens, fonts, and width rules
+├── README.md       # Project documentation
+├── assets/         # README banner and preview screenshots
 ├── fonts/          # Bundled WOFF2 fonts (Inter, Source Serif 4, JetBrains Mono) & licenses
 └── icons/          # Extension icons (16, 32, 48, 128 px)
 ```
