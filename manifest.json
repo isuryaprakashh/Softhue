@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Softhue – Minimal Theme for Gemini™",
+  "short_name": "Softhue",
+  "version": "1.0.0",
+  "description": "A calm, minimal look for Gemini™: clean themes, light/dark control, nicer fonts and reading width. No tracking, no data collected.",
+  "minimum_chrome_version": "111",
+  "permissions": [
+    "storage"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "js": [
+        "themes.js",
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*.woff2"
+      ],
+      "matches": [
+        "https://gemini.google.com/*"
+      ]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Softhue",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  }
+}

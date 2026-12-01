@@ -1,0 +1,69 @@
+/* Shared styles for the popup and the theme editor (follows the OS light/dark setting) */
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --panel: #f6f6f7;
+  --fg: #18181b;
+  --muted: #6b6b73;
+  --line: rgba(24, 24, 27, 0.12);
+  --hover: rgba(24, 24, 27, 0.05);
+  --field: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #18181b;
+    --panel: #202024;
+    --fg: #f2f2f3;
+    --muted: #a1a1aa;
+    --line: rgba(242, 242, 243, 0.12);
+    --hover: rgba(242, 242, 243, 0.06);
+    --field: #26262b;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+select, input[type="text"] {
+  font: inherit;
+  color: var(--fg);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 8px;
+}
+select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
+
+.btn {
+  font: inherit;
+  font-weight: 500;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.btn.primary:hover { opacity: .9; }
+
+/* segmented control */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 2px; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+.seg button { all: unset; text-align: center; font-size: 12px; padding: 5px 4px; border-radius: 7px; cursor: pointer; color: var(--muted); }
+.seg button:hover { color: var(--fg); }
+.seg button[aria-checked="true"] { background: var(--bg); color: var(--fg); font-weight: 500; box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 0 0 1px var(--line); }
+.seg button:focus-visible { outline: 2px solid var(--fg); }
+
+/* toggle switch */
+.switch { position: relative; display: inline-block; width: 34px; height: 20px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch span { position: absolute; inset: 0; border-radius: 20px; background: var(--line); transition: background .15s; cursor: pointer; }
+.switch span::after { content: ""; position: absolute; width: 16px; height: 16px; left: 2px; top: 2px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.switch input:checked + span { background: var(--fg); }
+.switch input:checked + span::after { transform: translateX(14px); background: var(--bg); }
+.switch input:focus-visible + span { outline: 2px solid var(--fg); outline-offset: 2px; }

@@ -1,0 +1,594 @@
+/*
+ * Softhue — minimal theme for Gemini — styles.css
+ * Built against the live gemini.google.com DOM (Dec 2026 "lr26 / luminous" redesign).
+ *
+ * How Gemini themes itself (verified in DevTools):
+ *   --gem-sys-color--*   on ":root .dark-theme" / ":root .light-theme"   (specificity 0,2,0)
+ *   --lumi-sys-color--*  on ":where(.theme-host)"                       (specificity 0,0,0)
+ *   --bard-color-*       on ":root .dark-theme" / ":root .light-theme"
+ *   <body class="theme-host lm-component-theme dark-theme|light-theme …">
+ *
+ * Layers in this file:
+ *   1. Font stacks + popup overrides on :root
+ *   2. Theme palettes — each theme only sets ~9 base colours per mode
+ *   3. Derived colours (borders, muted text, hovers) computed with color-mix()
+ *   4. Gemini token mapping  →  everything in Gemini picks up the palette
+ *   5. Targeted component polish
+ *
+ * Everything is gated by :root:not([data-gm-off]) so the popup toggle can switch it off.
+ * content.js sets on <html>: data-gm-theme, data-gm-font, data-gm-width, data-gm-off,
+ * and --gmc-* variables for the custom theme. It also syncs body.dark-theme/light-theme
+ * with the Appearance setting (System / Light / Dark / Follow Gemini).
+ */
+
+/* ================================================================== */
+/* 1. Font stacks + popup overrides                                    */
+/* ================================================================== */
+/* Fonts ship inside the extension (no network requests, works offline, instant).
+   All three are SIL Open Font License 1.1 — see fonts/LICENSE-*.txt.
+   Latin subset; other scripts fall back to the system font per glyph. */
+@font-face {
+  font-family: "GM Inter";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "GM Source Serif";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/source-serif-4-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "GM Source Serif";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/source-serif-4-latin-wght-italic.woff2") format("woff2");
+  font-weight: 200 900; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "GM JetBrains Mono";
+  src: url("chrome-extension://__MSG_@@extension_id__/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 800; font-style: normal; font-display: swap;
+}
+
+:root {
+  --gm-serif: "GM Source Serif", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --gm-sans: "GM Inter", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gm-system: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --gm-mono: "GM JetBrains Mono", "JetBrains Mono", "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+:root[data-gm-font="serif"]  { --gm-font-pick: var(--gm-serif); }
+:root[data-gm-font="sans"]   { --gm-font-pick: var(--gm-sans); }
+:root[data-gm-font="mono"]   { --gm-font-pick: var(--gm-mono); }
+:root[data-gm-font="system"] { --gm-font-pick: var(--gm-system); --gm-font-ui-pick: var(--gm-system); }
+
+/* ================================================================== */
+/* 2. Theme palettes                                                   */
+/* ================================================================== */
+
+/* ---- Paper (default): warm ivory / warm charcoal, serif answers ---- */
+:root:not([data-gm-off]) body {
+  color-scheme: light;
+  --gm-bg: #faf9f5;
+  --gm-sidebar: #f5f4ed;
+  --gm-surface: #ffffff;
+  --gm-bubble: #f0eee6;
+  --gm-text: #141413;
+  --gm-accent: #b85838; /* 4.7:1 with white */
+  --gm-on-accent: #ffffff;
+  --gm-code-bg: #f5f4ed;
+  --gm-inline-code: #b5502e;
+  --gm-theme-font: var(--gm-serif);
+  --gm-radius-bubble: 14px;
+  --gm-radius-input: 20px;
+  --gm-radius-block: 10px;
+  --gm-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.035);
+
+  /* syntax colours shared by all themes (muted) */
+  --gm-code-blue: #2f6db5;
+  --gm-code-green: #4f7a2a;
+  --gm-code-pink: #a3456b;
+  --gm-code-purple: #6e4fb3;
+  --gm-code-red: #b5502e;
+  --gm-code-teal: #2a7c70;
+  --gm-code-yellow: #9a6a10;
+  --gm-code-citron: #6e6a10;
+  --gm-code-grey: #8a877f;
+}
+:root:not([data-gm-off]) body.dark-theme {
+  color-scheme: dark;
+  --gm-bg: #262624;
+  --gm-sidebar: #1f1e1d;
+  --gm-surface: #30302e;
+  --gm-bubble: #141413;
+  --gm-text: #f0eee6;
+  --gm-accent: #d97757;
+  --gm-on-accent: #141413; /* ≈6:1 on clay; white would be 3.1:1 */
+  --gm-code-bg: #1f1e1d;
+  --gm-inline-code: #e0835e;
+  --gm-shadow: 0 0.25rem 1.25rem rgba(0, 0, 0, 0.18);
+
+  --gm-code-blue: #7fa7d9;
+  --gm-code-green: #9bbf7a;
+  --gm-code-pink: #d3869b;
+  --gm-code-purple: #b4a0e5;
+  --gm-code-red: #e0835e;
+  --gm-code-teal: #7dbfb0;
+  --gm-code-yellow: #e3b56b;
+  --gm-code-citron: #c8c46a;
+  --gm-code-grey: #8a877f;
+}
+
+/* ---- Mono: neutral greys, no colour, crisp sans — maximum focus ---- */
+:root[data-gm-theme="mono"]:not([data-gm-off]) body {
+  --gm-bg: #ffffff;
+  --gm-sidebar: #f6f6f6;
+  --gm-surface: #ffffff;
+  --gm-bubble: #f1f1f1;
+  --gm-text: #111111;
+  --gm-accent: #111111;
+  --gm-on-accent: #ffffff;
+  --gm-code-bg: #f6f6f6;
+  --gm-inline-code: #111111;
+  --gm-theme-font: var(--gm-sans);
+  --gm-radius-bubble: 10px;
+  --gm-radius-input: 14px;
+  --gm-radius-block: 8px;
+}
+:root[data-gm-theme="mono"]:not([data-gm-off]) body.dark-theme {
+  --gm-bg: #161616;
+  --gm-sidebar: #101010;
+  --gm-surface: #1e1e1e;
+  --gm-bubble: #242424;
+  --gm-text: #ececec;
+  --gm-accent: #ececec;
+  --gm-on-accent: #111111;
+  --gm-code-bg: #101010;
+  --gm-inline-code: #ececec;
+}
+
+/* ---- Custom: values come from the theme editor via --gmc-* on <html> ---- */
+:root[data-gm-theme="custom"]:not([data-gm-off]) body {
+  --gm-bg: var(--gmc-l-bg, #faf9f5);
+  --gm-sidebar: var(--gmc-l-sidebar, #f5f4ed);
+  --gm-surface: var(--gmc-l-surface, #ffffff);
+  --gm-bubble: var(--gmc-l-bubble, #f0eee6);
+  --gm-text: var(--gmc-l-text, #141413);
+  --gm-accent: var(--gmc-l-accent, #b85838);
+  --gm-on-accent: var(--gmc-l-onAccent, #ffffff);
+  --gm-code-bg: var(--gmc-l-codeBg, #f5f4ed);
+  --gm-inline-code: var(--gmc-l-inlineCode, #b5502e);
+  --gm-theme-font: var(--gmc-font, var(--gm-serif));
+  --gm-radius-bubble: var(--gmc-radius-bubble, 14px);
+  --gm-radius-input: var(--gmc-radius-input, 20px);
+  --gm-radius-block: var(--gmc-radius-block, 10px);
+}
+:root[data-gm-theme="custom"]:not([data-gm-off]) body.dark-theme {
+  --gm-bg: var(--gmc-d-bg, #262624);
+  --gm-sidebar: var(--gmc-d-sidebar, #1f1e1d);
+  --gm-surface: var(--gmc-d-surface, #30302e);
+  --gm-bubble: var(--gmc-d-bubble, #141413);
+  --gm-text: var(--gmc-d-text, #f0eee6);
+  --gm-accent: var(--gmc-d-accent, #d97757);
+  --gm-on-accent: var(--gmc-d-onAccent, #141413);
+  --gm-code-bg: var(--gmc-d-codeBg, #1f1e1d);
+  --gm-inline-code: var(--gmc-d-inlineCode, #e0835e);
+}
+
+/* ================================================================== */
+/* 3. Derived colours (same formulas for every theme)                  */
+/* ================================================================== */
+:root:not([data-gm-off]) body {
+  --gm-text-2: color-mix(in srgb, var(--gm-text) 80%, var(--gm-bg));
+  --gm-text-3: color-mix(in srgb, var(--gm-text) 58%, var(--gm-bg));
+  --gm-border: color-mix(in srgb, var(--gm-text) 14%, transparent);
+  --gm-border-strong: color-mix(in srgb, var(--gm-text) 28%, transparent);
+  --gm-hover: color-mix(in srgb, var(--gm-text) 6%, transparent);
+  --gm-raised: color-mix(in srgb, var(--gm-text) 9%, var(--gm-bg));
+  --gm-accent-soft: color-mix(in srgb, var(--gm-accent) 16%, transparent);
+  --gm-font-response: var(--gm-font-pick, var(--gm-theme-font));
+  --gm-font-ui: var(--gm-font-ui-pick, var(--gm-sans));
+}
+
+/* ================================================================== */
+/* 4. Map Gemini's tokens onto the palette                             */
+/*    (.glass-menu / .glass-theme redefine tokens locally, so repeat)  */
+/* ================================================================== */
+:root:not([data-gm-off]) body,
+:root:not([data-gm-off]) body .glass-menu,
+:root:not([data-gm-off]) body .glass-theme {
+  /* lumi — luminous redesign */
+  --lumi-sys-color--surface: var(--gm-bg);
+  --lumi-sys-color--surface-background: var(--gm-bg);
+  --lumi-sys-color--surface-bright: var(--gm-sidebar);
+  --lumi-sys-color--surface-dim: var(--gm-bubble);
+  --lumi-sys-color--surface-accent: var(--gm-accent-soft);
+  --lumi-sys-color--on-surface: var(--gm-text);
+  --lumi-sys-color--on-surface-variant: var(--gm-text-3);
+  --lumi-sys-color--on-surface-low: var(--gm-border);
+  --lumi-sys-color-acc-color--accent: var(--gm-accent);
+  --lumi-sys-color-acc-color--accent-container: var(--gm-accent-soft);
+  --lumi-sys-color-acc-color--accent-fixed: var(--gm-accent);
+  --lumi-sys-color-states--hover-on-surface: var(--gm-hover);
+  --lumi-sys-color-states--focus-on-surface: var(--gm-hover);
+  --lumi-sys-color-states--pressed-on-surface: var(--gm-border);
+  --lumi-sys-color--code-background: var(--gm-code-bg);
+  --lumi-sys-color--code-primary-text: var(--gm-text);
+  --lumi-sys-color--code-blue-text: var(--gm-code-blue);
+  --lumi-sys-color--code-green-text: var(--gm-code-green);
+  --lumi-sys-color--code-pink-text: var(--gm-code-pink);
+  --lumi-sys-color--code-purple-text: var(--gm-code-purple);
+  --lumi-sys-color--code-red-text: var(--gm-code-red);
+  --lumi-sys-color--code-turquoise-text: var(--gm-code-teal);
+  --lumi-sys-color--code-yellow-text: var(--gm-code-yellow);
+  --lumi-sys-color--code-citron-text: var(--gm-code-citron);
+  --lumi-sys-color--code-grey-text: var(--gm-code-grey);
+
+  /* gem — Material 3 system tokens */
+  --gem-sys-color--surface: var(--gm-bg);
+  --gem-sys-color--surface-dim: var(--gm-bg);
+  --gem-sys-color--surface-bright: var(--gm-surface);
+  --gem-sys-color--surface-container-lowest: var(--gm-bg);
+  --gem-sys-color--surface-container-low: var(--gm-sidebar);
+  --gem-sys-color--surface-container: var(--gm-sidebar);
+  --gem-sys-color--surface-container-high: var(--gm-bubble);
+  --gem-sys-color--surface-container-highest: var(--gm-raised);
+  --gem-sys-color--surface-variant: var(--gm-raised);
+  --gem-sys-color--on-surface: var(--gm-text);
+  --gem-sys-color--on-surface-variant: var(--gm-text-2);
+  --gem-sys-color--on-surface-low: var(--gm-text-3);
+  --gem-sys-color--outline: var(--gm-border-strong);
+  --gem-sys-color--outline-variant: var(--gm-border);
+  --gem-sys-color--outline-low: var(--gm-border);
+  --gem-sys-color--primary: var(--gm-accent);
+  --gem-sys-color--on-primary: var(--gm-on-accent);
+  --gem-sys-color--primary-container: var(--gm-accent-soft);
+  --gem-sys-color--on-primary-container: var(--gm-text);
+  --gem-sys-color--secondary: var(--gm-accent);
+  --gem-sys-color--secondary-container: var(--gm-raised);
+  --gem-sys-color--on-secondary-container: var(--gm-text);
+  --gem-sys-color--brand-blue: var(--gm-accent);
+  --gem-sys-color--brand-floaty-blue: var(--gm-accent);
+  --gem-sys-color--blue-primary: var(--gm-accent);
+
+  /* bard — app-level tokens */
+  --bard-color-synthetic--chat-window-surface: var(--gm-bg);
+  --bard-color-synthetic--chat-window-surface-container: var(--gm-surface);
+  --bard-color-synthetic--chat-window-surface-container-high: var(--gm-bubble);
+  --bard-color-synthetic--chat-window-surface-container-highest: var(--gm-raised);
+  --bard-color-synthetic--mat-card-background: var(--gm-surface);
+  --bard-color-sidenav-background-desktop: var(--gm-sidebar);
+  --bard-color-sidenav-background-mobile: var(--gm-sidebar);
+  --bard-color-response-container-flipped-background: var(--gm-surface);
+  --bard-color-brand-text-gradient-stop-1: var(--gm-accent);
+  --bard-color-brand-text-gradient-stop-2: var(--gm-accent);
+  --bard-color-brand-text-gradient-stop-3: var(--gm-accent);
+  --bard-color-brand-text-gradient-v2-stop-1: var(--gm-accent);
+  --bard-color-brand-text-gradient-v2-stop-2: var(--gm-accent);
+  --bard-color-brand-text-gradient-v2-stop-3: var(--gm-accent);
+  --bard-color-lm-glow-chat: transparent;
+  --bard-color-code-keyword: var(--gm-code-purple);
+  --bard-color-code-string: var(--gm-code-green);
+  --bard-color-code-comment: var(--gm-code-grey);
+  --bard-color-code-class: var(--gm-code-yellow);
+  --bard-color-code-literal: var(--gm-code-red);
+  --bard-color-code-variables: var(--gm-code-pink);
+  --bard-color-code-quotes-and-meta: var(--gm-code-blue);
+
+  /* markdown font tokens */
+  --gem-sys-typography-markdown-type-scale--p-font-name: var(--gm-font-response);
+  --gem-sys-typography-markdown-type-scale--p-strong-font-name: var(--gm-font-response);
+  --gem-sys-typography-markdown-type-scale--h-1-font-name: var(--gm-font-response);
+  --gem-sys-typography-markdown-type-scale--h-2-font-name: var(--gm-font-response);
+  --gem-sys-typography-markdown-type-scale--h-3-font-name: var(--gm-font-response);
+  --gem-sys-typography-markdown-type-scale--h-4-font-name: var(--gm-font-response);
+
+  /* Material components (toggles, checkboxes, radios, spinners, progress, tabs, buttons) —
+     Gemini sets these to fixed blues on :where(.theme-host) */
+  --mat-slide-toggle-selected-track-color: var(--gm-accent);
+  --mat-slide-toggle-selected-hover-track-color: var(--gm-accent);
+  --mat-slide-toggle-selected-focus-track-color: var(--gm-accent);
+  --mat-slide-toggle-selected-pressed-track-color: var(--gm-accent);
+  --mat-slide-toggle-selected-handle-color: var(--gm-on-accent);
+  --mat-slide-toggle-selected-hover-handle-color: var(--gm-on-accent);
+  --mat-slide-toggle-selected-focus-handle-color: var(--gm-on-accent);
+  --mat-slide-toggle-selected-pressed-handle-color: var(--gm-on-accent);
+  --mat-slide-toggle-selected-icon-color: var(--gm-accent);
+  --mat-slide-toggle-unselected-track-color: var(--gm-raised);
+  --mat-slide-toggle-unselected-hover-track-color: var(--gm-raised);
+  --mat-slide-toggle-unselected-focus-track-color: var(--gm-raised);
+  --mat-slide-toggle-unselected-pressed-track-color: var(--gm-raised);
+  --mat-slide-toggle-unselected-handle-color: var(--gm-text-3);
+  --mat-slide-toggle-unselected-hover-handle-color: var(--gm-text-2);
+  --mat-slide-toggle-unselected-track-outline-color: var(--gm-border-strong);
+  --mat-checkbox-selected-icon-color: var(--gm-accent);
+  --mat-checkbox-selected-hover-icon-color: var(--gm-accent);
+  --mat-checkbox-selected-focus-icon-color: var(--gm-accent);
+  --mat-checkbox-selected-pressed-icon-color: var(--gm-accent);
+  --mat-checkbox-selected-checkmark-color: var(--gm-on-accent);
+  --mat-radio-selected-icon-color: var(--gm-accent);
+  --mat-radio-selected-hover-icon-color: var(--gm-accent);
+  --mat-radio-selected-focus-icon-color: var(--gm-accent);
+  --mat-radio-selected-pressed-icon-color: var(--gm-accent);
+  --mat-progress-spinner-active-indicator-color: var(--gm-accent);
+  --mat-progress-bar-active-indicator-color: var(--gm-accent);
+  --mat-progress-bar-track-color: var(--gm-raised);
+  --mat-tab-active-indicator-color: var(--gm-accent);
+  --mat-button-filled-container-color: var(--gm-accent);
+  --mat-button-filled-label-text-color: var(--gm-on-accent);
+  --mat-button-tonal-container-color: var(--gm-raised);
+  --mat-button-tonal-label-text-color: var(--gm-text);
+  --mat-badge-background-color: var(--gm-accent);
+  --mat-badge-text-color: var(--gm-on-accent);
+}
+
+/* ================================================================== */
+/* 5. Components                                                       */
+/* ================================================================== */
+
+/* Canvas */
+:root:not([data-gm-off]) body {
+  background: var(--gm-bg) !important;
+  color: var(--gm-text);
+  -webkit-font-smoothing: antialiased;
+}
+:root:not([data-gm-off]) body ::selection {
+  background: var(--gm-accent-soft);
+}
+/* scrollbar-color is inherited, so one declaration on body covers every scroller */
+:root:not([data-gm-off]) body {
+  scrollbar-color: var(--gm-border-strong) transparent;
+}
+
+/* UI text — gds-* utility classes + Material labels. Icons keep their own fonts.
+   :where() keeps this at (0,2,1) so the response-font rules below win. */
+:root:not([data-gm-off]) body :where(
+    [class*="gds-"],
+    .mdc-button__label,
+    .mat-mdc-menu-item-text,
+    .gem-menu-item-label,
+    .mdc-list-item__primary-text,
+    .mat-mdc-tooltip-surface,
+    .conversation-title,
+    .ql-editor,
+    .query-text,
+    .query-text-line
+  ):where(:not(mat-icon, .mat-icon, .google-symbols, [class*="symbols"])) {
+  font-family: var(--gm-font-ui) !important;
+  font-variation-settings: normal !important;
+}
+
+/* Decorative colour glow (new-chat screen + while generating): blurred rainbow blobs
+   that turn muddy on calm backgrounds. Purely decorative (absolute, z-index -1). */
+/* .lm-glow::after is a 50%-opacity black shape tuned for Gemini's near-black background;
+   on our palettes it shows as a dark smudge behind "Where should we start?". */
+:root:not([data-gm-off]) :is(chat-loading-animation, .lm-glow) {
+  display: none !important;
+}
+
+/* Sidebar */
+:root:not([data-gm-off]) bard-sidenav {
+  background-color: var(--gm-sidebar) !important;
+  border-right: 0.5px solid var(--gm-border) !important;
+}
+:root:not([data-gm-off]) .conversation.selected {
+  background-color: var(--gm-raised) !important;
+  color: var(--gm-text) !important;
+}
+:root:not([data-gm-off]) .conversation-title {
+  font-size: 0.875rem !important;
+  letter-spacing: -0.005em;
+}
+
+/* Your messages */
+:root:not([data-gm-off]) .user-query-bubble-with-background {
+  background-color: var(--gm-bubble) !important;
+  color: var(--gm-text) !important;
+  border-radius: var(--gm-radius-bubble) !important;
+  padding: 10px 16px !important;
+  border: 0.5px solid var(--gm-border) !important;
+  box-shadow: none !important;
+}
+:root:not([data-gm-off]) .user-query-bubble-with-background :is(.query-text, .query-text-line) {
+  font-size: 1rem !important;
+  line-height: 1.5rem !important; /* keep Gemini's 24px rhythm: collapsed prompts clip at 4 x 24px */
+}
+
+/* The "show more" chevron is positioned from the bubble's bottom padding (Gemini uses 20px,
+   we use 10px), so nudge it back onto the last line of a collapsed prompt. */
+:root:not([data-gm-off]) .user-query-bubble-with-background .luminous-toggle-container {
+  transform: translateY(10px);
+}
+
+/* Answers */
+:root:not([data-gm-off]) model-response .markdown,
+:root:not([data-gm-off]) model-response .markdown :is(p, li, ul, ol, blockquote, td, th, h1, h2, h3, h4, h5, h6, strong, em, b, i, [class*="gds-"]):not(code-block *):not(code):not(pre) {
+  font-family: var(--gm-font-response) !important;
+  font-variation-settings: normal !important;
+  color: var(--gm-text) !important;
+}
+:root:not([data-gm-off]) model-response .markdown :is(p, li) {
+  font-size: 1.0625rem !important;
+  line-height: 1.7 !important;
+  letter-spacing: -0.003em;
+}
+:root:not([data-gm-off]) model-response .markdown :is(h1, h2, h3, h4) {
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
+:root:not([data-gm-off]) model-response .markdown :is(strong, b) {
+  font-weight: 600 !important;
+}
+/* Gemini fakes italics with a "slnt" axis; restore real italics */
+:root:not([data-gm-off]) model-response .markdown :is(em, i) {
+  font-style: italic !important;
+}
+:root:not([data-gm-off]) model-response .markdown a:not([class]) {
+  color: inherit !important;
+  text-decoration: underline !important;
+  text-decoration-color: var(--gm-border-strong) !important;
+  text-underline-offset: 3px;
+}
+:root:not([data-gm-off]) model-response .markdown blockquote {
+  border-left: 2px solid var(--gm-border-strong) !important;
+  padding-left: 16px !important;
+  color: var(--gm-text-2) !important;
+}
+/* Gemini also draws a dotted marker with ::before — one line is enough */
+:root:not([data-gm-off]) model-response .markdown blockquote::before {
+  display: none !important;
+}
+:root:not([data-gm-off]) model-response .markdown hr {
+  border-color: var(--gm-border) !important;
+}
+:root:not([data-gm-off]) model-response .markdown :is(table, th, td) {
+  border-color: var(--gm-border) !important;
+}
+:root:not([data-gm-off]) model-response .markdown th {
+  background-color: var(--gm-sidebar) !important;
+}
+
+/* Code */
+:root:not([data-gm-off]) model-response .markdown :is(code, pre, pre *, code *) {
+  font-family: var(--gm-mono) !important;
+  font-variation-settings: normal !important;
+}
+:root:not([data-gm-off]) model-response .markdown code:not(pre code):not(code-block code) {
+  background-color: var(--gm-hover) !important;
+  border: 0.5px solid var(--gm-border) !important;
+  border-radius: 5px !important;
+  padding: 0.1em 0.35em !important;
+  font-size: 0.875em !important;
+  color: var(--gm-inline-code) !important;
+}
+:root:not([data-gm-off]) code-block .code-block {
+  background-color: var(--gm-code-bg) !important;
+  border: 0.5px solid var(--gm-border) !important;
+  border-radius: var(--gm-radius-block) !important;
+  overflow: hidden;
+}
+:root:not([data-gm-off]) code-block .code-block-decoration {
+  background-color: var(--gm-code-bg) !important;
+  color: var(--gm-text-3) !important;
+  font-size: 0.8125rem !important;
+  border-bottom: 0.5px solid var(--gm-border) !important;
+}
+:root:not([data-gm-off]) code-block :is(pre, code) {
+  font-size: 0.875rem !important;
+  line-height: 1.6 !important;
+}
+
+/* Generated images + videos: match the theme's corner style instead of Gemini's 40px */
+:root:not([data-gm-off]) model-response :is(single-image img.image, generated-image img.image, video-player) {
+  border-radius: calc(var(--gm-radius-block) + 6px) !important;
+}
+
+/* Quieter action icons under answers */
+:root:not([data-gm-off]) message-actions mat-icon {
+  color: var(--gm-text-3) !important;
+}
+
+/* Composer */
+:root:not([data-gm-off]) input-area-v2 {
+  background-color: var(--gm-surface) !important;
+  border-radius: var(--gm-radius-input) !important;
+  box-shadow: var(--gm-shadow), 0 0 0 0.5px var(--gm-border) !important;
+}
+:root:not([data-gm-off]) input-area-v2:focus-within {
+  box-shadow: var(--gm-shadow), 0 0 0 0.5px var(--gm-border-strong) !important;
+}
+:root:not([data-gm-off]) input-area-v2 .ql-editor {
+  font-size: 1rem !important;
+  color: var(--gm-text) !important;
+}
+:root:not([data-gm-off]) input-area-v2 .ql-editor.ql-blank::before {
+  color: var(--gm-text-3) !important;
+  font-style: normal !important;
+}
+/* Send / stop button.
+   Live markup: .send-button-container > gem-icon-button.send-button(.submit|.stop) > button.
+   Gemini paints it with  background: var(--send-button-accent)  (= lumi accent) and the icon with
+   --mat-icon-button-icon-color: var(--lumi-sys-color--on-surface)  — i.e. TEXT colour on ACCENT,
+   which is invisible whenever accent ≈ text (e.g. Mono). Use the theme's on-accent colour instead. */
+:root:not([data-gm-off]) .send-button-container gem-icon-button.send-button:not(.gem-button-disabled):not(.waiting) {
+  --send-button-accent: var(--gm-accent) !important;
+  --mat-icon-button-icon-color: var(--gm-on-accent) !important;
+  background-color: var(--gm-accent) !important;
+  color: var(--gm-on-accent) !important;
+  border-radius: calc(var(--gm-radius-input) / 2) !important;
+}
+:root:not([data-gm-off]) .send-button-container gem-icon-button.send-button:not(.gem-button-disabled):not(.waiting) :is(mat-icon, .send-button-icon) {
+  color: var(--gm-on-accent) !important;
+}
+/* keep hover/focus/ripple layers the same shape as the button */
+:root:not([data-gm-off]) .send-button-container gem-icon-button.send-button :is(button, .mat-mdc-button-persistent-ripple, .mat-mdc-button-ripple, .mat-focus-indicator, .mat-mdc-focus-indicator) {
+  border-radius: inherit !important;
+}
+:root:not([data-gm-off]) .send-button-container gem-icon-button.send-button:not(.gem-button-disabled):hover {
+  filter: brightness(1.08);
+}
+/* Legacy markup (older Gemini builds): button[mat-icon-button].send-button */
+:root:not([data-gm-off]) button.send-button:not([aria-disabled="true"]):not(:disabled) {
+  background-color: var(--gm-accent) !important;
+  --mat-icon-button-icon-color: var(--gm-on-accent) !important;
+  border-radius: calc(var(--gm-radius-input) / 2) !important;
+}
+:root:not([data-gm-off]) button.send-button:not([aria-disabled="true"]):not(:disabled) :is(mat-icon, .send-button-icon) {
+  color: var(--gm-on-accent) !important;
+}
+/* Gemini's accent-coloured controls (gem-button type "accent" — e.g. "Create an avatar" —
+   the read-aloud button, and the filled embedded prompt field) draw their label/icon with
+   --lumi-sys-color--on-surface, i.e. the TEXT colour, on the ACCENT background. In Mono the
+   accent IS the text colour, so the label disappears. Use the theme's on-accent colour. */
+:root:not([data-gm-off]) :is(.gem-button-type-accent, .tts-button) {
+  --mat-button-filled-label-text-color: var(--gm-on-accent) !important;
+  --mat-button-filled-state-layer-color: var(--gm-on-accent) !important;
+  --mat-button-filled-ripple-color: color-mix(in srgb, var(--gm-on-accent) 12%, transparent) !important;
+  --mat-icon-button-icon-color: var(--gm-on-accent) !important;
+  --mat-icon-button-ripple-color: color-mix(in srgb, var(--gm-on-accent) 12%, transparent) !important;
+}
+:root:not([data-gm-off]) .initial-input-area.is-embedded .initial-input-area-container textarea:not(:placeholder-shown) {
+  color: var(--gm-on-accent) !important;
+}
+
+:root:not([data-gm-off]) hallucination-disclaimer,
+:root:not([data-gm-off]) hallucination-disclaimer * {
+  color: var(--gm-text-3) !important;
+  font-size: 0.75rem !important;
+}
+
+/* Menus, dialogs, tooltips */
+:root:not([data-gm-off]) :is(.mat-mdc-menu-panel, .mat-mdc-select-panel, .mat-mdc-dialog-surface) {
+  background-color: var(--gm-surface) !important;
+  border: 0.5px solid var(--gm-border) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12) !important;
+  backdrop-filter: none !important;
+}
+:root:not([data-gm-off]) .mat-mdc-tooltip-surface {
+  background-color: var(--gm-text) !important;
+  color: var(--gm-bg) !important;
+  border-radius: 6px !important;
+}
+
+/* Reading width (popup: Narrow / Default / Wide)
+   Gemini hard-codes the column: every answer block gets
+     .enable-extended-and-xl-grid :where(:scope) > :not(#_) { max-width: 708px }
+   and user-query / disclaimers get 708px too; the composer follows
+   --bard-chat-window-content-width-default (set to 708px on chat-window-content).
+   So we override both the variable and the hard-coded caps. */
+:root[data-gm-width="narrow"]:not([data-gm-off]) { --gm-col: 600px; }
+:root[data-gm-width="wide"]:not([data-gm-off])   { --gm-col: 920px; }
+
+:root:is([data-gm-width="narrow"], [data-gm-width="wide"]):not([data-gm-off]) :is(chat-window-content, .enable-luminous-content-width-update) {
+  --bard-chat-window-content-width-default: var(--gm-col) !important;
+  --bard-chat-window-max-width-default: calc(var(--gm-col) + 16px) !important;
+}
+:root:is([data-gm-width="narrow"], [data-gm-width="wide"]):not([data-gm-off]) chat-window :is(
+    model-response .markdown > *,
+    model-response :is(.response-container-header, .response-container-footer),
+    .conversation-container user-query,
+    .conversation-container model-response-disclaimers
+  ) {
+  max-width: var(--gm-col) !important;
+}
+:root:is([data-gm-width="narrow"], [data-gm-width="wide"]):not([data-gm-off]) chat-window :is(.input-area-container, .initial-input-area-container) {
+  max-width: calc(var(--gm-col) + 16px) !important;
+}
